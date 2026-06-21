@@ -1,0 +1,43 @@
+server:
+  port: 51300
+  shutdown: graceful
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: booking-orchestrator-service
+  profiles:
+    active: dev, jwt, circuit-breaker
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_USER:config-admin}:${CONFIG_SERVER_PASSWORD:config-secret}@localhost:50002
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:50001/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    com.mitocode.rest.bookingorchestratorservice: DEBUG
+
+info:
+  app:
+    name: booking-orchestrator-service
+    description: Booking Orchestrator Service API (SAGA)
+    version: 1.0.0

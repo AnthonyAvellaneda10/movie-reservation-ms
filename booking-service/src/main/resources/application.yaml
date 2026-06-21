@@ -1,0 +1,21 @@
+server:
+  port: 51200
+  shutdown: graceful  # Espera a que los requests en vuelo terminen antes de cerrar
+  servlet:
+    context-path: /api/v1  # Base path de todos los endpoints del servicio
+
+spring:
+  application:
+    name: booking-service
+  profiles:
+    active: dev, jwt
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_USER:config-admin}:${CONFIG_SERVER_PASSWORD:config-secret}@localhost:50002
+
+  # El datasource es suministrado por el Config Server centralizado.
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:50003/oauth2/jwks

@@ -1,0 +1,75 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Prometheus — Configuración de scraping para microservicios E-Commerce
+#
+# Los microservicios corren en el HOST. Prometheus corre en Docker.
+# Para acceder al host desde un contenedor Docker en Linux se usa
+# el alias especial "host.docker.internal" (mapeado con extra_hosts).
+#
+# context-path de los servicios MVC: /api/v1
+#   → actuator en /api/v1/actuator/prometheus
+#
+# API Gateway (WebFlux): sin context-path
+#   → actuator en /actuator/prometheus
+# ─────────────────────────────────────────────────────────────────────────────
+
+global:
+  # Con qué frecuencia Prometheus raspa las métricas
+  scrape_interval: 5s
+  # Con qué frecuencia evalúa las reglas de alertas
+  evaluation_interval: 15s
+  # Etiqueta fija añadida a todas las métricas
+  external_labels:
+    cluster: ecommerce-dev
+
+scrape_configs:
+
+  # ── API Gateway (WebFlux — sin context-path) ─────────────────────────────
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50000' ]
+        labels:
+          service: api-gateway
+
+  # ── Microservicios MVC (context-path: /api/v1) ───────────────────────────
+  - job_name: product-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50100' ]
+        labels:
+          service: product-service
+
+  - job_name: order-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50300' ]
+        labels:
+          service: order-service
+
+  - job_name: payment-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50400' ]
+        labels:
+          service: payment-service
+
+  - job_name: inventory-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50500' ]
+        labels:
+          service: inventory-service
+
+  - job_name: notification-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50600' ]
+        labels:
+          service: notification-service
+
+  - job_name: order-orchestrator-service
+    metrics_path: /api/v1/actuator/prometheus
+    static_configs:
+      - targets: [ 'host.docker.internal:50800' ]
+        labels:
+          service: order-orchestrator-service

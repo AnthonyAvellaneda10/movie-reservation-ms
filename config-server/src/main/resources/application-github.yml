@@ -1,0 +1,78 @@
+# ═════════════════════════════════════════════════════════════════════════════
+# Perfil 'github' — backend Git (escenario real / producción)
+#
+# Para activar este perfil en lugar del nativo:
+#   mvn spring-boot:run -Dspring.profiles.active=github
+#
+# Al NO incluir 'native' en los perfiles activos, Config Server usa automáticamente
+# el backend Git, que es su comportamiento por defecto.
+#
+# Estructura esperada del repositorio de configuración:
+#   config-repo/
+#   ├── application.yml                 ← compartido por todos los servicios
+#   ├── application-dev.yml             ← dev compartido (logging, etc.)
+#   ├── order-service.yml
+#   ├── order-service-dev.yml
+#   ├── order-orchestrator-service.yml
+#   ├── order-orchestrator-service-dev.yml
+#   └── ...  (un archivo base + uno por perfil para cada servicio)
+# ═════════════════════════════════════════════════════════════════════════════
+
+spring:
+  cloud:
+    config:
+      server:
+        git:
+          # URL del repositorio que contiene los archivos de configuración.
+          # Puede ser HTTPS (con usuario/token) o SSH (con clave privada).
+          uri: https://github.com/TU_ORG/config-repo
+
+          # Rama que se usa por defecto si el cliente no especifica label.
+          # Convencion habitual: main=producción, develop=dev, release/x.y=staging
+          default-label: main
+
+          # Clona el repo al arrancar el servidor. Si falla → el servidor no levanta.
+          # Útil para detectar problemas de acceso al repo desde el inicio (fail-fast).
+          clone-on-start: true
+
+          # Descarta cambios locales en la copia del repo y sincroniza con el remoto
+          # en cada petición. Garantiza que siempre se sirve la versión del repositorio.
+          force-pull: true
+
+          # Subcarpeta dentro del repo donde buscar los archivos.
+          # ''            → raíz del repo (todos los servicios en la misma carpeta)
+          # '{application}' → subcarpeta con el nombre del servicio (orden y separación)
+          search-paths: ''
+
+          # ── Repositorio privado — opción 1: usuario + Personal Access Token ──
+          # Recomendado para HTTPS. Crear el token en GitHub → Settings → Developer settings
+          # → Personal access tokens → Contents: read
+          # username: ${GITHUB_USERNAME:}
+          # password: ${GITHUB_TOKEN:}
+
+          # ── Repositorio privado — opción 2: clave SSH ────────────────────────
+          # Agregar la clave pública como Deploy Key en el repositorio de GitHub.
+          # El valor de private-key es el contenido completo del archivo ~/.ssh/id_rsa
+          # (incluyendo -----BEGIN/END-----), normalmente cargado desde variable de entorno.
+          # private-key: ${GIT_PRIVATE_KEY:}
+          # strict-host-key-checking: false  # solo en dev; en prod usar known-hosts
+
+          # ── Composite backend: múltiples repositorios ────────────────────────
+          # Útil cuando la config compartida y la config por dominio viven en repos distintos.
+          # repos:
+          #   shared:
+          #     uri: https://github.com/TU_ORG/config-shared
+          #     patterns: application*          # solo archivos 'application*.yml'
+          #   ecommerce:
+          #     uri: https://github.com/TU_ORG/config-ecommerce
+          #     patterns: order-*,payment-*,inventory-*,notification-*
+#        Config de Prueba para conectarse a un repositorio público de GitHub
+#        git:
+#          uri: https://github.com/mitocode21/2026_I_SCL_ESTUDIANTES.git
+#          search-paths: infra/config-server-properties
+#          clone-on-start: true
+#          default-label: main
+#          username: agonzalesr93
+#          #Para generar el token ir a https://github.com/settings/tokens
+#          password: ${GITHUB_TOKEN:}
+#          force-pull: true

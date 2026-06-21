@@ -1,0 +1,137 @@
+Keycloak corre en http://localhost:8080. Vamos paso a paso por la UI.
+
+  ---
+  Paso 1 — Crear el Realm
+
+  1. Entra a http://localhost:8080 → login con admin / admin
+  2. Clic en el dropdown "master" (esquina superior izquierda) → "Create realm"
+  3. Realm name: ecommerce
+  4. Create
+
+  ---
+  Paso 2 — Crear el Client
+
+  El client representa la aplicación que pide tokens (Postman, frontend, etc.).
+
+  1. En el menú izquierdo: Clients → Create client
+  2. Pantalla 1 — General settings:
+    - Client type: OpenID Connect
+    - Client ID: spring-api
+    - Next
+  3. Pantalla 2 — Capability config:
+    - Client authentication: ON (client confidencial, genera un secret)
+    - Authorization: OFF
+    - En Authentication flow desmarcar todo excepto Direct access grants (permite pedir token con usuario/contraseña desde Postman sin redirect)
+    - Next
+  4. Pantalla 3 — Login settings: dejar todo vacío → Save
+  5. Ve a la pestaña Credentials → copia el Client secret (lo necesitas para pedir tokens)
+
+  ---
+  Paso 3 — Crear los Roles del Realm
+
+  1. Menú izquierdo: Realm roles → Create role
+  2. Role name: ROLE_ADMIN → Save
+  3. Repetir: Create role → ROLE_USER → Save
+
+  ---
+  Paso 4 — Crear un usuario de prueba
+
+  1. Menú izquierdo: Users → Create new user
+  2. Username: testuser
+  3. Email verified: activar
+  4. Create
+  5. Pestaña Credentials → Set password
+    - Password: test123
+    - Temporary: OFF
+    - Save
+  6. Pestaña Role mapping → Assign role
+    - Filtrar por "Filter by realm roles"
+    - Seleccionar ROLE_ADMIN y ROLE_USER → Assign
+
+  ---
+  Paso 5 — Configurar el mapper de roles ← el más importante
+
+  Por defecto Keycloak mete los roles en realm_access.roles (estructura anidada). Necesitamos que queden en el claim roles (igual que nuestro auth service)
+  para que el JwtAuthenticationConverter del orquestador los lea sin código extra.
+
+  1. Menú izquierdo: Clients → spring-api
+  2. Pestaña Client scopes
+  3. Clic en el link spring-api-dedicated (primera fila)
+  4. Add mapper → By configuration
+  5. Seleccionar User Realm Role
+  6. Rellenar:
+    - Name: roles-mapper
+    - Multivalued: ON
+    - Token Claim Name: roles ← exactamente así, minúsculas
+    - Claim JSON Type: String
+    - Add to ID token: ON
+    - Add to access token: ON
+    - Add to userinfo: ON
+  7. Save
+
+  ---
+  Paso 6 — Verificar que el token tiene los roles
+
+  Pedí un token desde Postman o curl:
+
+  curl -X POST http://localhost:8080/realms/ecommerce/protocol/openid-connect/token \
+    -H "Content-Type: application/x-www-form-urlencoded" \
+    -d "grant_type=password" \
+    -d "client_id=spring-api" \
+    -d "client_secret=TU_SECRET_AQUI" \
+    -d "username=testuser" \
+    -d "password=test123"
+
+  Copia el access_token y pégalo en https://jwt.io. En el payload deberías ver:
+
+  {
+    "roles": ["ROLE_ADMIN", "ROLE_USER"],
+    "iss": "http://localhost:8080/realms/ecommerce",
+    ...
+  }
+  
+  
+  
+  
+  
+  Flujo Authorization Code - desde el navegador + Postman.                                                                                                                         
+                                                                                                                                                                                                                             
+  Setup previo en Keycloak (una sola vez)                                                                                                                                                                                    
+                                                                                                                                                                                                                             
+  Clients → spring-api → Settings:                                                                                                                                                                                            
+  - Standard flow: ON (Authorization Code — puede que ya esté)                                                                                                                                                               
+  - Valid Redirect URIs: agrega http://localhost:8080
+
+  ---
+  Paso 1 — Abre esta URL en el navegador
+
+  http://localhost:8080/realms/ecommerce-2025/protocol/openid-connect/auth?client_id=spring-api&response_type=code&scope=openid&redirect_uri=http://localhost:8080&state=test123
+
+  → Keycloak muestra su página de login. Inicia sesión con testuser / test123.
+
+  ---
+  Paso 2 — Copia el code de la URL
+
+  Después del login, Keycloak redirige a http://localhost:8080 (que no existe), pero en la barra del navegador verás:
+
+  http://localhost:8080?state=test123&session_state=...&code=AQUI_ESTA_EL_CODE
+
+  Copia el valor del parámetro code. Tienes ~60 segundos antes de que expire.
+
+  ---
+  Paso 3 — Intercambia el code por el token (Postman)
+
+  POST http://localhost:8080/realms/ecommerce-2025/protocol/openid-connect/token
+  Content-Type: application/x-www-form-urlencoded
+
+  grant_type=authorization_code
+  code=<el_code_copiado>
+  client_id=spring-api
+  client_secret=<tu_secret>
+  redirect_uri=http://localhost:8080
+
+  → Keycloak devuelve el access_token. Úsalo en el orquestador como siempre:
+  Authorization: Bearer <access_token>
+
+
+  ---

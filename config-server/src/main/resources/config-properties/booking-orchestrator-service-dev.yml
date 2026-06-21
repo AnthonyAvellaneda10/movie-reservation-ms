@@ -1,0 +1,7 @@
+# Configuración de booking-orchestrator-service para ambiente dev.
+# Sobreescribe los service URLs con nombres Eureka (resolución @LoadBalanced).
+services:
+  movie-service:
+    url: http://movie-service/api/v1
+  booking-service:
+    url: http://booking-service/api/v1

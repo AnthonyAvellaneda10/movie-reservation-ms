@@ -1,0 +1,72 @@
+server:
+  port: 50000
+  shutdown: graceful
+  # Sin servlet.context-path — Gateway es el punto de entrada, escucha en raíz
+
+spring:
+  application:
+    name: api-gateway
+  boot:
+    version: 4.0.3
+  profiles:
+    active: cases
+  config:
+    import: optional:configserver:http://${CONFIG_SERVER_USER:config-admin}:${CONFIG_SERVER_PASSWORD:config-secret}@localhost:50002
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Rutas fallback (localhost) — enrutamiento estático en desarrollo local
+          routes:
+            - id: movie-service
+              uri: http://localhost:51100
+              predicates:
+                - Path=/api/v1/movies/**, /api/v1/screenings/**
+            - id: booking-service
+              uri: http://localhost:51200
+              predicates:
+                - Path=/api/v1/bookings/**
+            - id: booking-orchestrator-service
+              uri: http://localhost:51300
+              predicates:
+                - Path=/api/v1/booking-placements/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway, prometheus   # gateway → lista rutas en /actuator/gateway/routes
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  # spring-boot-starter-opentelemetry trae micrometer-registry-otlp como transitiva.
+  # Deshabilitamos el export OTLP de métricas — Prometheus se encarga de ellas.
+  # Sin esto, OtlpMeterRegistry intenta enviar a /v1/metrics en Jaeger → 404.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:50001/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    com.mitocode: DEBUG
+    org.springframework.cloud.gateway: ERROR  # muestra routing en logs

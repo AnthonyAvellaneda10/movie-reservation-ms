@@ -1,0 +1,3 @@
+# Configuración base del orquestador SAGA (sin perfil).
+# Las URLs con nombres Eureka se definen en order-orchestrator-service-dev.yml.
+# Placeholder para configuración común a todos los ambientes.

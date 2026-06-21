@@ -1,0 +1,1587 @@
+{
+  "info": {
+    "_postman_id": "2cf04c21-2e8e-4e5f-9ac8-df506a3f87a3",
+    "name": "Movie Reservation",
+    "description": "Coleccion de pruebas para el proyecto de microservicios con Spring Boot 4, Java 25 y Spring Cloud 2025.1.0.\n\n**Variables de coleccion:**\n\n- `movieUrl`: movie-service ([http://localhost:51100](http://localhost:50100))\n    \n- `bookingUrl`: order-service ([http://localhost:51200](http://localhost:50300))\n    \n- `apiGatewayUrl`: API Gateway ([http://localhost:50000](http://localhost:50000))\n    \n- `gatewayUrl`: payment-gateway-service ([http://localhost:59900](http://localhost:59900))\n    \n- `orchestratorUrl`: booking-orchestrator-service ([http://localhost:51300](http://localhost:50800))\n    \n- `notificationUrl`: notification-service ([http://localhost:50600](http://localhost:50600))\n    \n- `authUrl`: auth-service ([http://localhost:50003](http://localhost:50003))\n    \n- `keycloakUrl`: Keycloak ([http://localhost:8080](http://localhost:8080))\n    \n- `kafkaUiUrl`: Kafka UI ([http://localhost:9000](http://localhost:9000)) — desde modulo-10\n    \n- `redisUrl`: Redis Commander ([http://localhost:9002](http://localhost:9002)) — desde modulo-11\n    \n- `prometheusUrl`: Prometheus ([http://localhost:9090](http://localhost:9090)) — desde modulo-09\n    \n- `grafanaUrl`: Grafana ([http://localhost:3000](http://localhost:3000)) — desde modulo-09\n    \n- `jaegerUrl`: Jaeger ([http://localhost:16686](http://localhost:16686)) — desde modulo-09\n    \n\n**Estructura:**\n\n- `Por Modulo`: endpoints ordenados por clase, para seguir el curso\n    \n- `Por Servicio`: todos los endpoints de cada servicio, para busqueda rapida",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "33377810"
+  },
+  "item": [
+    {
+      "name": "Movie Service",
+      "item": [
+        {
+          "name": "movies",
+          "item": [
+            {
+              "name": "Hello World",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Request-ID",
+                    "value": "asdasd",
+                    "type": "text",
+                    "disabled": true
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies/hello",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "hello"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actuator - Health",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/actuator/health",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actuator",
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Actuator - Info",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}vi/api/v1/actuator/info",
+                  "host": [
+                    "{{movieUrl}}vi"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actuator",
+                    "info"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST Crear Película",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"El Día de la Revelación\",\n  \"director\": \"Steven Spielberg\",\n  \"genre\": \"SCI_FI\",\n  \"durationMin\": 145,\n  \"rating\": \"PG-13\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies"
+                  ]
+                },
+                "description": "201 Created + header Location"
+              },
+              "response": []
+            },
+            {
+              "name": "GET Listar Películas",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET Buscar por ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT Actualizar Película",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Interstellar (Remastered)\",\n  \"director\": \"Christopher Nolan\",\n  \"genre\": \"SCI_FI\",\n  \"durationMin\": 175,\n  \"rating\": \"PG-13\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies/{{movieId}}",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "{{movieId}}"
+                  ]
+                },
+                "description": "Actualiza nombre, descripcion, precio y categoria. Stock via PATCH /stock."
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE Eliminar Película",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{movieServiceUrl}}/api/v1/movies/{{movieId}}",
+                  "host": [
+                    "{{movieServiceUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "{{movieId}}"
+                  ]
+                },
+                "description": "204 No Content"
+              },
+              "response": []
+            },
+            {
+              "name": "PATCH Activar Película",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22/activate",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+                    "activate"
+                  ]
+                },
+                "description": "200 OK con active: true"
+              },
+              "response": []
+            },
+            {
+              "name": "PATCH Desactivar Película",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/movies/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22/deactivate",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22",
+                    "deactivate"
+                  ]
+                },
+                "description": "200 OK con active: false"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "screenings",
+          "item": [
+            {
+              "name": "POST Crear Screening",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"movieId\": \"d5954550-5ecc-4ffe-8743-0b601352b3a5\", \n  \"room\": \"IMAX Room 1\",\n  \"showAt\": \"2026-06-15T19:30:00\",\n  \"totalSeats\": 150\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings"
+                  ]
+                },
+                "description": "201 Created + header Location"
+              },
+              "response": []
+            },
+            {
+              "name": "GET Listar Screenings",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET Buscar por ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings/e46bc908-daf8-4dd5-a483-6d2f5d7a20af",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings",
+                    "e46bc908-daf8-4dd5-a483-6d2f5d7a20af"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE Eliminar Screening",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings/d5e29873-2071-4124-897a-4e8f47d50f41",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings",
+                    "d5e29873-2071-4124-897a-4e8f47d50f41"
+                  ]
+                },
+                "description": "204 No Content"
+              },
+              "response": []
+            },
+            {
+              "name": "PATCH Reservar Screening",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings/f9396546-182a-4b30-ae01-6af7ea9da853/reserve",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings",
+                    "f9396546-182a-4b30-ae01-6af7ea9da853",
+                    "reserve"
+                  ]
+                },
+                "description": "200 OK con active: true"
+              },
+              "response": []
+            },
+            {
+              "name": "PATCH Liberar Screening",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/screenings/d5e29873-2071-4124-897a-4e8f47d50f41/release",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "screenings",
+                    "d5e29873-2071-4124-897a-4e8f47d50f41",
+                    "release"
+                  ]
+                },
+                "description": "200 OK con active: false"
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Chaos",
+          "item": [
+            {
+              "name": "Chaos Status",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/chaos",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "chaos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chaos: Activar Latencia",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ms\": 3000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/chaos/latency",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "chaos",
+                    "latency"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chaos: Activar Error Rate",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rate\": 1.0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/chaos/error",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "chaos",
+                    "error"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chaos: Error en N Intentos",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"attempts\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/chaos/error-after",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "chaos",
+                    "error-after"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Chaos: Reset",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{movieUrl}}/api/v1/chaos",
+                  "host": [
+                    "{{movieUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "chaos"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking Service",
+      "item": [
+        {
+          "name": "Create - Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"screeningId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\r\n  \"movieTitle\": \"Inception\",\r\n  \"customerId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\r\n  \"totalAmount\": 12.90\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{bookingUrl}}/api/v1/bookings",
+              "host": [
+                "{{bookingUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ID - Obtener Booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingUrl}}/api/v1/bookings/b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b11",
+              "host": [
+                "{{bookingUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b11"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH - Confirm Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingUrl}}/api/v1/bookings/b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b33/confirm",
+              "host": [
+                "{{bookingUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b33",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH - Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{bookingUrl}}/api/v1/bookings/b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b33/cancel",
+              "host": [
+                "{{bookingUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "b0eebc99-9c0b-4ef8-bb6d-6bb9bd380b33",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "API Gateway",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Token válido (admin-token) — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminGatewayToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/api/v1/movies/hello",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "hello"
+                  ]
+                },
+                "description": "AuthFilter valida Bearer admin-token → POST /api/v1/auth/validate/admin-token → 200 → request pasa a product-service."
+              },
+              "response": []
+            },
+            {
+              "name": "Token válido (user-token) — 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/api/v1/movies",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies"
+                  ]
+                },
+                "description": "Tokens válidos: admin-token, user-token, test-token (definidos en AuthSimulatorController)."
+              },
+              "response": []
+            },
+            {
+              "name": "Token inválido — 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{badToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/api/v1/movies/hello",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "hello"
+                  ]
+                },
+                "description": "AuthFilter → 401 UNAUTHORIZED. El gateway rechaza la petición antes de llegar al servicio."
+              },
+              "response": []
+            },
+            {
+              "name": "Sin token — 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/api/v1/movies/hello",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "movies",
+                    "hello"
+                  ]
+                },
+                "description": "Sin cabecera Authorization → 401 UNAUTHORIZED."
+              },
+              "response": []
+            },
+            {
+              "name": "Actuator excluido de Auth — 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/actuator/health",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "actuator",
+                    "health"
+                  ]
+                },
+                "description": "Los endpoints /actuator/** del propio gateway están excluidos del AuthFilter."
+              },
+              "response": []
+            },
+            {
+              "name": "ApiGateway Validate Token",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{apiGatewayUrl}}/api/v1/auth/validate/test-token",
+                  "host": [
+                    "{{apiGatewayUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "validate",
+                    "test-token"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Actuator - Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiGatewayUrl}}/actuator/health",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Health check del API Gateway."
+          },
+          "response": []
+        },
+        {
+          "name": "Gateway Routes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiGatewayUrl}}/actuator/gateway/routes",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            },
+            "description": "Lista todas las rutas activas. Perfil 'dev' → lb:// desde Config Server. Perfil 'cases' → 9 rutas incrementales."
+          },
+          "response": []
+        },
+        {
+          "name": "GET List Movies via Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminGatewayToken}}"
+              },
+              {
+                "key": "X-Api-Version",
+                "value": "v2",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{apiGatewayUrl}}/api/v1/movies",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "movies"
+              ]
+            },
+            "description": "Lista productos a través del gateway. Requiere token válido (perfil cases)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Movie by ID via Gateway",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminGatewayToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{apiGatewayUrl}}/api/v1/movies/a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "movies",
+                "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+              ]
+            },
+            "description": "Obtiene un producto por ID a través del gateway."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Movie by ID via Gateway",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminGatewayToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{apiGatewayUrl}}/api/v1/movies/f4c325a8-178e-4d8c-aeab-f13e061ad91c",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "movies",
+                "f4c325a8-178e-4d8c-aeab-f13e061ad91c"
+              ]
+            },
+            "description": "Obtiene un producto por ID a través del gateway."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Place Booking via Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminGatewayToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"customer-001\",\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"productName\": \"Laptop Pro\",\n      \"quantity\": 1,\n      \"unitPrice\": 1299.99\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiGatewayUrl}}/api/v1/booking-placements",
+              "host": [
+                "{{apiGatewayUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "booking-placements"
+              ]
+            },
+            "description": "Lanza una SAGA completa a través del gateway. Retry(3) configurado en la ruta orchestrator-retry."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth Service",
+      "item": [
+        {
+          "name": "POST Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/v1/auth/register",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registra un nuevo usuario (solo perfil jwt).\nLos usuarios se almacenan en memoria — no persisten entre reinicios."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Login JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set(\"adminToken\", body.access_token);",
+                  "    pm.collectionVariables.set(\"refreshToken\", body.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/v1/auth/login",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login con username/password. Retorna JWT RS256.\nGuardar `access_token` en `adminToken`."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{authUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Renueva el access_token usando el refresh_token.\nRetorna un nuevo par access_token / refresh_token."
+          },
+          "response": []
+        },
+        {
+          "name": "GET JWKS publico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/api/v1/auth/.well-known/jwks.json",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                ".well-known",
+                "jwks.json"
+              ]
+            },
+            "description": "Endpoint JWKS con la clave publica RSA del auth-service.\nUsado por los Resource Servers para validar tokens JWT."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Actuator Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{authUrl}}/actuator/health",
+              "host": [
+                "{{authUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Health check del auth-service."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking Orchestrator",
+      "item": [
+        {
+          "name": "Actuator - Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{orchestratorUrl}}/api/v1/actuator/health",
+              "host": [
+                "{{orchestratorUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Colocar Reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"screeningId\": \"e46bc908-daf8-4dd5-a483-6d2f5d7a20af\",\n  \"customerId\": \"a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a22\",\n  \"totalAmount\": 22.90\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{orchestratorUrl}}/api/v1/booking-placements",
+              "host": [
+                "{{orchestratorUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "booking-placements"
+              ]
+            },
+            "description": "201 Created. Dispara el SAGA completo."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notification Service",
+      "item": [
+        {
+          "name": "Actuator - Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/v1/actuator/health",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actuator",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Estado Kafka Chaos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/v1/kafka-chaos",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kafka-chaos"
+              ]
+            },
+            "description": "Estado del modo caos del consumer Kafka. Modos: NONE | FAIL_FIRST_N | ALWAYS_FAIL."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Kafka Chaos: Fail First N",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/v1/kafka-chaos/fail-first?attempts=2",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kafka-chaos",
+                "fail-first"
+              ],
+              "query": [
+                {
+                  "key": "attempts",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Activa FAIL_FIRST_N: los primeros N intentos fallan. Con attempts=2 y @RetryableTopic(attempts=3) → retry → exito en el tercer intento."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Kafka Chaos: Always Fail",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/v1/kafka-chaos/always-fail",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kafka-chaos",
+                "always-fail"
+              ]
+            },
+            "description": "Activa ALWAYS_FAIL: todos los intentos fallan → agota reintentos → mensaje va al DLT (orders.completed.DLT)."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Reset Kafka Chaos",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{notificationUrl}}/api/v1/kafka-chaos",
+              "host": [
+                "{{notificationUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kafka-chaos"
+              ]
+            },
+            "description": "Resetea el modo caos al comportamiento normal (NONE). Ejecutar siempre despues de cada demo."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "movieUrl",
+      "value": "http://localhost:51100"
+    },
+    {
+      "key": "bookingUrl",
+      "value": "http://localhost:51200"
+    },
+    {
+      "key": "movieId",
+      "value": "a3c3ec2c-3bf1-420e-8627-11d3bc1e586e"
+    },
+    {
+      "key": "screeningId",
+      "value": "d5e29873-2071-4124-897a-4e8f47d50f41"
+    },
+    {
+      "key": "apiGatewayUrl",
+      "value": "http://localhost:50000"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:50003"
+    },
+    {
+      "key": "adminToken",
+      "value": "eyJraWQiOiI1Y2Q4NDlmZi1mZDBhLTRmYzAtYmVmMS0wNDIwYTdkZmE5NTgiLCJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAzIiwic3ViIjoiYWRtaW4iLCJleHAiOjE3ODE5ODYyMTcsImlhdCI6MTc4MTk4MjYxNywicm9sZXMiOlsiUk9MRV9BRE1JTiIsIkZBQ1RPUl9QQVNTV09SRCJdfQ.ClG0w9aSn6drEY8OmRAkzjdCxmdPn9OEHAlV_NOmw3d8IGxfxGkgv8gv2MKlHQL82lcDU17QzE-qy2q2Z-CyRJw_YB6G5uP9kWVXnLMIWG9fmuy-reCDIcMbCYGdwC_7yvVAsQ2r_vaia3sxAV54p0X81PZyEf8rFPVafv9fFZqZBp18ntgUdjz6ruGGnX13FjA6U8vlgUFbOJzb1mBAoGe228z6QoFC0AVgqbUDRr0wGOxyUam39okwxDzrhpFI-3StTLjMs3WND1g_Ghps3ZyjrsaD1VAB8gvhO0D7iD1KUCuG5sfVeVJwS7L09jNfXutsQNoMB7D9QgxHL6z90A"
+    },
+    {
+      "key": "userToken",
+      "value": "user-token"
+    },
+    {
+      "key": "badToken",
+      "value": "bad-token"
+    },
+    {
+      "key": "refreshToken",
+      "value": "eyJraWQiOiI1Y2Q4NDlmZi1mZDBhLTRmYzAtYmVmMS0wNDIwYTdkZmE5NTgiLCJhbGciOiJSUzI1NiJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjUwMDAzIiwic3ViIjoiYWRtaW4iLCJleHAiOjE3ODIwNjkwMTcsInRva2VuX3VzZSI6InJlZnJlc2giLCJpYXQiOjE3ODE5ODI2MTcsInJvbGVzIjpbIlJPTEVfQURNSU4iLCJGQUNUT1JfUEFTU1dPUkQiXX0.hZhtDh2G-zsg8sRScCq8Md-AX7vzGKdTzgXz7m0T63Ujkeda0EN5vys4gz8LcIw4-8XVgb9vcmWLVgizomnQBbLcugxZHZ0GxklT055LsdEw0RVdTYw5Z2awMV5CbT5jboeh_6rXTLlJEgSjFwojSBTAfJAKKjcnp9UlRxuw5njEP3ZFIHEvTAFsChcCeGAaqBtDHeERtGzle26KQ15bMparrXmr-PpQpyqOz9PW_JbHB4R0hCqG0gKQTzVajUcAFTui-eUfTgi1RMUH9XFFOirTqQRuWZ8bdo0eRzP0M6ULaaL4JsMCpuAQ5gbZBmthhPRYYGTiGn934Ja6s20IMA"
+    },
+    {
+      "key": "adminGatewayToken",
+      "value": "admin-token"
+    },
+    {
+      "key": "orchestratorUrl",
+      "value": "http://localhost:51300"
+    },
+    {
+      "key": "notificationUrl",
+      "value": "http://localhost:50600"
+    }
+  ]
+}

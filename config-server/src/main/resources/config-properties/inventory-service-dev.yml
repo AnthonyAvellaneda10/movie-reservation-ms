@@ -1,0 +1,7 @@
+# Configuración de inventory-service para ambiente dev.
+# Sobreescribe los valores de datasource del application.yml local.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventorydb
+    username: admin
+    password: '{cipher}c68c05c5b1d2cca8fdd3fe34f4b061f85c918d7bde7b66f0f9496d239fab6811'

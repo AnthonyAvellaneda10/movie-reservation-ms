@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Configuración compartida por TODOS los microservicios clientes.
+# Config Server la sirve como capa base; los archivos específicos por servicio
+# la sobreescriben según esta prioridad (mayor → menor):
+#
+#   {service}-{profile}.yml  >  {service}.yml  >  application-{profile}.yml  >  application.yml
+#
+# Ejemplo: order-service corriendo con perfil 'dev' carga en este orden:
+#   order-service-dev.yml → order-service.yml → application-dev.yml → application.yml
+# ─────────────────────────────────────────────────────────────────────────────
+
+eureka:
+  client:
+    service-url:
+      # URL del servidor Eureka. Se puede sobreescribir por ambiente en application-{profile}.yml
+      defaultZone: http://localhost:50001/eureka/
+    # Con qué frecuencia el cliente refresca su copia local del registro (default: 30 s)
+    # Reducir a 5 s para que los servicios recién iniciados sean detectados más rápido en dev
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Registra la instancia por dirección IP en lugar de hostname.
+    # Más confiable en entornos Docker/Kubernetes donde el hostname no resuelve bien.
+    prefer-ip-address: true
+
+    # ── Propiedades útiles para acelerar detección de caídas en dev ───────────
+
+    # Con qué frecuencia la instancia envía heartbeat al servidor (default: 30 s)
+    # lease-renewal-interval-in-seconds: 10
+
+    # Tiempo que Eureka espera sin heartbeat antes de marcar la instancia como caída (default: 90 s)
+    # Debe ser siempre mayor que lease-renewal-interval-in-seconds
+    # lease-expiration-duration-in-seconds: 30
+
+# ─────────────────────────────────────────────────────────────────────────────
+# KAFKA — Configuración compartida por todos los microservicios productores/consumidores.
+#
+# En desarrollo, los microservicios corren en el host → usan localhost:29092.
+# En Docker, los contenedores usarían kafka:9092 (sobreescribir por servicio).
+# ─────────────────────────────────────────────────────────────────────────────
+spring:
+  kafka:
+    bootstrap-servers: localhost:29092

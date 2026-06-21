@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.mitocode.ecommerce</groupId>
+    <artifactId>notification-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>notification-service</name>
+    <description>
+        Servicio de notificaciones — consumer de eventos de confirmación de órdenes.
+        Módulo 04: SAGA Happy Path — pre-built service (sin persistencia, solo logs).
+        Módulo 09: se refactorizará a Kafka consumer.
+    </description>
+
+    <properties>
+        <java.version>25</java.version>
+        <spring-cloud.version>2025.1.0</spring-cloud.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Spring Cloud Config Client: para consumir la configuración centralizada del Config Server -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
+        <!-- Eureka Client: para registrar el servicio en el Service Discovery (Eureka Server) -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!-- Micrometer Prometheus Registry — expone /actuator/prometheus -->
+        <!-- Prometheus scrapea este endpoint cada 15s para recopilar métricas JVM + HTTP -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!--
+            Spring Boot 4 OpenTelemetry Starter — trazas distribuidas con OTLP.
+            Reemplaza la combinación manual de micrometer-tracing-bridge-otel +
+            opentelemetry-exporter-otlp que era el approach de Spring Boot 3.
+            Auto-configura el SDK de OTel, propaga traceId/spanId via W3C TraceContext
+            y exporta trazas al colector OTLP (Jaeger en puerto 4318 HTTP).
+            Propiedad YAML: management.opentelemetry.tracing.export.otlp.endpoint
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+        <!--
+            Micrometer Tracing — trazas distribuidas con OpenTelemetry.
+
+            micrometer-tracing-bridge-otel: implementa la API de Micrometer Tracing
+              usando el SDK de OpenTelemetry como backend. Spring Boot auto-configura
+              el Tracer, propaga traceId/spanId via MDC y en headers HTTP (W3C TraceContext).
+
+            opentelemetry-exporter-otlp: exporta las trazas al colector OTLP.
+              Jaeger all-in-one acepta OTLP en el puerto 4318 (HTTP).
+              Configuración: management.otlp.tracing.endpoint en application.yml.
+        -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.opentelemetry</groupId>
+            <artifactId>opentelemetry-exporter-otlp</artifactId>
+        </dependency>
+
+        <!--
+            Spring Kafka — mensajería asíncrona con Apache Kafka.
+            notification-service actúa como consumidor del topic orders.completed.
+            Incluye: @KafkaListener, @RetryableTopic (reintentos + DLT), @EnableKafka.
+            Versión gestionada por el BOM de Spring Boot 4.
+        -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

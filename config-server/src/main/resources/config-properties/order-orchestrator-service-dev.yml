@@ -1,0 +1,20 @@
+# Configuración de order-orchestrator-service para ambiente dev.
+# Sobreescribe los service URLs con nombres Eureka (resolución @LoadBalanced).
+services:
+  order-service:
+    url: http://order-service/api/v1
+  inventory-service:
+    url: http://inventory-service/api/v1
+  payment-service:
+    url: http://payment-service/api/v1
+  notification-service:
+    url: http://notification-service/api/v1
+#services:
+#  order-service:
+#    url: http://localhost:50300/api/v1
+#  inventory-service:
+#    url: http://localhost:50500/api/v1
+#  payment-service:
+#    url: http://localhost:50400/api/v1
+#  notification-service:
+#    url: http://localhost:50600/api/v1

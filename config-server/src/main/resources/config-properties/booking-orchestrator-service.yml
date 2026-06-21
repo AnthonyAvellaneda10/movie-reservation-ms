@@ -1,0 +1,28 @@
+# Configuración base del orquestador SAGA de reservas (sin perfil).
+# Las URLs con nombres Eureka se definen en booking-orchestrator-service-dev.yml.
+# Placeholder para configuración común a todos los ambientes.
+
+resilience4j:
+  retry:
+    instances:
+      movieService:
+        maxAttempts: 3
+        waitDuration: 500ms
+        retryExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+        ignoreExceptions:
+          - org.springframework.web.client.HttpClientErrorException
+
+  circuitbreaker:
+    instances:
+      movieService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 6
+        minimumNumberOfCalls: 4
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+
+

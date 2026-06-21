@@ -1,0 +1,82 @@
+server:
+  port: 50002
+  shutdown: graceful   # espera a que las peticiones en vuelo terminen antes de apagarse
+
+spring:
+  application:
+    name: config-server
+  boot:
+    version: 4.0.3
+  profiles:
+    # 'native' → backend filesystem (classpath o ruta absoluta del sistema operativo)
+    # Para usar backend Git en su lugar → ver application-github.yml y cambiar a 'github'
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Carpeta donde viven los archivos de propiedades servidos a los clientes.
+          # classpath:/config-properties → src/main/resources/config-properties/ (dentro del jar)
+          # También puede apuntar fuera del jar con ruta absoluta, p. ej.:
+          #   search-locations: file:/opt/config-properties
+          search-locations: classpath:/config-properties/
+
+  # ── HTTP Basic Auth ──────────────────────────────────────────────────────────
+  # Protege todos los endpoints del Config Server con usuario y contraseña.
+  # Los clientes deben incluir las credenciales en spring.config.import:
+  #   optional:configserver:http://usuario:password@localhost:50002
+  # En producción cargar desde variables de entorno (nunca hardcodear passwords).
+  security:
+    user:
+      name: ${CONFIG_SERVER_USER:config-admin}
+      password: ${CONFIG_SERVER_PASSWORD:config-secret}
+
+# ── Cifrado simétrico de propiedades ────────────────────────────────────────
+# Permite guardar valores sensibles cifrados en los archivos de propiedades.
+# Formato en el archivo de propiedades:  mi.password: '{cipher}VALOR_CIFRADO'
+#
+# Flujo de uso:
+#   1. Cifrar un valor:   POST http://localhost:50002/encrypt   body: mi-password
+#      (requiere autenticación HTTP Basic)
+#   2. Copiar el resultado y pegarlo con el prefijo {cipher} en el archivo .yml
+#   3. Config Server descifra automáticamente al servir la propiedad al cliente
+#
+# Comando curl para cifrar un valor (reemplazar admin123 por el texto que quieras cifrar):
+#  curl --location 'http://localhost:50002/encrypt' \
+#--header 'Content-Type: text/plain' \
+#--header 'Authorization: Basic Y29uZmlnLWFkbWluOmNvbmZpZy1zZWNyZXQ=' \
+#--header 'Cookie: JSESSIONID=118A8A13C58F3AC705809661D736D0C7' \
+#  --data 'admin123'
+
+# Comando curl para descifrar un valor cifrado (reemplazar el texto cifrado por el resultado del comando anterior):
+#  curl --location 'http://localhost:50002/decrypt' \
+#--header 'Content-Type: text/plain' \
+#--header 'Authorization: Basic Y29uZmlnLWFkbWluOmNvbmZpZy1zZWNyZXQ=' \
+#--header 'Cookie: JSESSIONID=118A8A13C58F3AC705809661D736D0C7' \
+#  --data '4110be6f1e9f739b0dcfb901f6a0cafbd84e182f6c73f387f21cdd28accee991'
+
+# En producción usar una clave larga y aleatoria cargada desde variable de entorno.
+encrypt:
+  key: ${ENCRYPT_KEY:mitocode-encrypt-key-32chars!!}
+
+# Config Server se registra en Eureka para que los clientes puedan descubrirlo
+# automáticamente (sin URL fija) activando:
+#   spring.cloud.config.discovery.enabled: true  (en el cliente)
+# Por ahora los clientes usan URL fija: spring.config.import: configserver:http://...
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:50001/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # health → estado UP/DOWN del servidor
+        # info   → metadatos del servicio
+        # env    → muestra todas las propiedades que el servidor conoce (útil para depurar)
+        # refresh → recarga el ApplicationContext sin reiniciar (requiere @RefreshScope en clientes)
+        include: health, info

@@ -1,0 +1,57 @@
+# =============================================================
+# Módulo 07 — Casos de API Gateway (configuración incremental)
+# =============================================================
+# Activar: spring.profiles.active=cases  (en application.yml)
+#
+# Las rutas están organizadas por concepto, no por número de caso.
+# Cada commit añade un bloque — al final tienes toda la configuración
+# en un solo lugar, igual que en producción.
+#
+# GlobalFilters activos con este perfil:
+#   · LoggingFilter        — siempre activo (todos los perfiles)
+#   · RequestTrackingFilter — siempre activo (X-Request-ID por request)
+#   · AuthFilter           — activo sólo con @Profile("cases")
+# =============================================================
+spring:
+  cloud:
+    discovery:
+      client:
+        simple:
+          # Static discovery (Case — Load Balancing sin Eureka)
+          # Simula 3 nodos de product-service; en prod Eureka los registra dinámicamente.
+          # Sólo :50100 está activo en dev — los demás demuestran el comportamiento del LB.
+          instances:
+            product-service-static:
+              - uri: http://localhost:50100
+              - uri: http://localhost:50101
+              - uri: http://localhost:50102
+    gateway:
+      server:
+        webflux:
+          routes:
+            # -----------------------------------------------------------
+            # Routing dinámico con Eureka (lb://)
+            # -----------------------------------------------------------
+            - id: movie-service-route
+              uri: lb://movie-service
+              predicates:
+                - Path=/api/v1/movies/**, /api/v1/screenings/**
+            - id: booking-service-route
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/v1/bookings/**
+            - id: booking-orchestrator-service-route
+              uri: lb://booking-orchestrator-service
+              predicates:
+                - Path=/api/v1/booking-placements/**
+
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentCircuitBreaker:
+        slidingWindowType: COUNT_BASED # el circuito se abre si el porcentaje de fallos en las últimas N llamadas supera el umbral
+        slidingWindowSize: 10 # número de llamadas a considerar para calcular el porcentaje de fallos (ej: con 10, si 5 fallan → 50% → abre circuito)
+        failureRateThreshold: 50 # porcentaje de fallos para abrir el circuito (ej: 50 → si 5 de 10 llamadas fallan, se abre el circuito)
+        waitDurationInOpenState: 10000 # tiempo que el circuito permanece abierto antes de pasar a HALF-OPEN (ej: 10000ms → tras 10s, prueba una request en HALF-OPEN)
+        permittedNumberOfCallsInHalfOpenState: 3 # número de llamadas permitidas en HALF-OPEN antes de decidir si cerrar o abrir el circuito (ej: 1 → prueba 1 request; si pasa → CLOSED, si falla → OPEN)

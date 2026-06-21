@@ -1,0 +1,43 @@
+server:
+  port: 50001
+  shutdown: graceful   # espera a que las peticiones en vuelo terminen antes de apagarse
+
+spring:
+  application:
+    name: eureka-server
+  boot:
+    version: 4.0.3
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # Este nodo ES el servidor — no tiene sentido que se registre en sí mismo
+    register-with-eureka: false
+    # Tampoco necesita descargar el registro de sí mismo
+    fetch-registry: false
+    service-url:
+      # URL base que los clientes Eureka usan para conectarse a este servidor
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  server:
+    # Con qué frecuencia Eureka refresca su cache interno de respuestas (default: 30 000 ms)
+    # Sin esto el servidor devolvería datos obsoletos aunque los clientes consulten más seguido
+    response-cache-update-interval-ms: 5000
+
+    # ── Propiedades útiles para desarrollo (comentadas — no recomendadas en producción) ─
+
+    # Modo de autoprotección: cuando Eureka detecta que >85% de instancias dejaron de
+    # enviar heartbeats asume un problema de red y RETIENE esas instancias en el registro
+    # para no eliminar servicios vivos por error. En dev es útil desactivarlo para que
+    # las instancias muertas se eliminen de inmediato.
+    # enable-self-preservation: false
+
+    # Intervalo con que Eureka barre y elimina instancias con lease expirado (default: 60 000 ms)
+    # Reducirlo junto con enable-self-preservation: false acelera la limpieza en dev
+    # eviction-interval-timer-in-ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

@@ -1,0 +1,22 @@
+# Configuración compartida para el ambiente dev.
+# Se aplica a todos los servicios cuando spring.profiles.active incluye "dev".
+# Prioridad: application-dev.yml > application.yml
+logging:
+  level:
+    com.mitocode.ecommerce: DEBUG
+    org.springframework.cloud: INFO
+
+# ── Ejemplo de propiedad cifrada con {cipher} ────────────────────────────────
+# Config Server descifra automáticamente cualquier valor con el prefijo {cipher}
+# usando la clave definida en encrypt.key del servidor.
+#
+# Para generar el valor cifrado de "mi-password-secreto":
+#   curl -u config-admin:config-secret -X POST http://localhost:50002/encrypt \
+#        -d 'mi-password-secreto'
+#   → respuesta: AaBbCc123...  (texto cifrado AES)
+#
+# Luego en cualquier archivo de propiedades:
+#   demo.secret: '{cipher}AaBbCc123...'
+#
+# El cliente recibe el valor descifrado ("mi-password-secreto") de forma transparente.
+# demo.secret: '{cipher}REEMPLAZAR_CON_VALOR_REAL_DE_POST_/encrypt'

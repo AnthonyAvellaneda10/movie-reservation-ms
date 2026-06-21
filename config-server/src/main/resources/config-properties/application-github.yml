@@ -1,0 +1,44 @@
+# ── Perfil github — Config Server ─────────────────────────────────────────────
+#
+# Este archivo lo carga el Config Server y lo sirve a TODOS los microservicios
+# que solicitan el perfil "github" (gateway, order-orchestrator, order-service...).
+#
+# ⚠ auth-service NO usa Config Server (evita circular dependency en arranque),
+#   por lo que tiene su propio src/main/resources/application-github.yml.
+#
+# ── Resource Server JWT ────────────────────────────────────────────────────────
+#
+# Con el perfil "github", el usuario obtiene un JWT de NUESTRO auth-service
+# (no de GitHub directamente). El auth-service recibe el callback de GitHub,
+# obtiene el perfil del usuario y emite nuestro propio JWT firmado con RS256.
+#
+# Los Resource Servers (gateway, orchestrator, etc.) validan este JWT
+# exactamente igual que con el perfil "jwt": consultando el JWKS de auth-service.
+#
+# ── OAuth2 Client (informativo) ───────────────────────────────────────────────
+#
+# La sección oauth2.client.registration.github está incluida para completitud
+# y documentación. Solo es usada por el auth-service (que tiene su propia config).
+# Los demás servicios ignoran estas propiedades (no tienen oauth2-client starter).
+# ─────────────────────────────────────────────────────────────────────────────
+
+spring:
+  security:
+    oauth2:
+
+      # Resource Server — igual que application-jwt.yml
+      # Los servicios con spring-boot-starter-oauth2-resource-server validan
+      # los JWT contra el JWKS de auth-service
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:50003/oauth2/jwks
+
+      # OAuth2 Client — solo usado por auth-service (tiene su propia config)
+      # Documentado aquí para referencia y para entornos Docker donde
+      # auth-service sí podría cargar desde Config Server
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:Ov23lioe4pXcflbhf4nV}
+            client-secret: ${GITHUB_CLIENT_SECRET:0b0b744e28405db21beec1a142ea17be3ededf16}
+            scope: read:user, user:email

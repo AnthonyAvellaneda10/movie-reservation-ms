@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Loki 3.x — Configuración mínima para desarrollo
+#
+# Modo monolítico (single-process): todos los componentes en un proceso.
+# Almacenamiento en filesystem — suficiente para desarrollo local.
+# Puerto HTTP: 3100 (recibe logs vía /loki/api/v1/push desde loki4j)
+# ─────────────────────────────────────────────────────────────────────────────
+
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: warn
+
+# Configuración compartida para componentes del proceso único
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+# Esquema de índice — tsdb es el formato moderno (Loki 2.8+)
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+# Límites globales
+limits_config:
+  # Rechaza logs con timestamp mayor a 1 semana (evita inconsistencias)
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  # Permite metadatos estructurados en los logs (usado por loki4j JSON layout)
+  allow_structured_metadata: true

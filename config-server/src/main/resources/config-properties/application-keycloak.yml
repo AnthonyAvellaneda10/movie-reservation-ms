@@ -1,0 +1,64 @@
+# ── Perfil keycloak — Config Server ──────────────────────────────────────────
+#
+# Este archivo lo carga el Config Server y lo sirve a TODOS los microservicios
+# que solicitan el perfil "keycloak" (gateway, order-orchestrator, order-service...).
+#
+# Con el perfil "keycloak", los tokens JWT son emitidos por Keycloak (no por
+# nuestro auth-service). Los Resource Servers validan los tokens consultando
+# el JWKS del realm "ecommerce" de Keycloak.
+#
+# ── Diferencias clave con los perfiles jwt/github ────────────────────────────
+#
+#   jwt/github → auth-service emite JWT (RS256, JWKS en :50003)
+#   keycloak   → Keycloak emite JWT (RS256, JWKS en :8080/realms/ecommerce/...)
+#
+# El código Java (SecurityFilterChain, ReactiveJwtAuthenticationConverter) es
+# IDÉNTICO — solo cambia esta configuración (jwk-set-uri + issuer-uri).
+# Esto demuestra la ventaja de la arquitectura hexagonal + Resource Server pattern.
+#
+# ── Obtener tokens de Keycloak ────────────────────────────────────────────────
+#
+#   POST http://localhost:8080/realms/ecommerce/protocol/openid-connect/token
+#   Content-Type: application/x-www-form-urlencoded
+#
+#   grant_type=password
+#   client_id=spring-api
+#   client_secret=<client-secret-del-Admin-Console>
+#   username=admin-kc
+#   password=Admin123!
+#
+# La respuesta incluye access_token y refresh_token en formato JWT.
+# Usar el access_token como Bearer en las llamadas al API Gateway.
+#
+# ── Validación ────────────────────────────────────────────────────────────────
+#
+# issuer-uri: Spring descarga el OpenID Connect Discovery document en arranque:
+#   GET http://localhost:8080/realms/ecommerce/.well-known/openid-connect-configuration
+# Esto verifica que el "iss" del JWT coincide con el issuer del realm.
+#
+# jwk-set-uri: Spring descarga la clave pública RSA de Keycloak:
+#   GET http://localhost:8080/realms/ecommerce/protocol/openid-connect/certs
+# Válida la firma del JWT localmente sin HTTP call por request.
+#
+# ── Roles en Keycloak → Spring Security ──────────────────────────────────────
+#
+# Keycloak emite los roles en el claim "realm_access.roles" por defecto.
+# Nuestro JwtResourceServerConfig(@Profile("jwt|keycloak")) lee el claim "roles".
+#
+# Para que funcione, hay que mapear en Keycloak:
+#   Client → spring-api → Client scopes → Add mapper → User Realm Role
+#   Token Claim Name: roles   (para que el claim sea "roles" y no "realm_access.roles")
+#   Add to access token: ON
+# ─────────────────────────────────────────────────────────────────────────────
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # JWKS del realm ecommerce — Keycloak expone la clave pública RSA aquí
+          jwk-set-uri: http://localhost:8080/realms/ecommerce/protocol/openid-connect/certs
+
+          # issuer-uri — Spring verifica que el claim "iss" del JWT coincide con este valor
+          # Keycloak emite: "iss": "http://localhost:8080/realms/ecommerce"
+          issuer-uri: http://localhost:8080/realms/ecommerce

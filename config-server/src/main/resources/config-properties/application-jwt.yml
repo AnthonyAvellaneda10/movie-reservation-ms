@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Perfil 'jwt': validación de tokens JWT emitidos por nuestro auth-service.
+#
+# Cómo funciona:
+#   1. auth-service genera un par RSA en memoria al arrancar
+#   2. auth-service publica la clave pública en GET http://localhost:50003/oauth2/jwks
+#   3. Los Resource Servers (api-gateway, order-orchestrator, order-service) descargan
+#      la clave pública al arrancar y la cachean localmente
+#   4. Por cada request con Authorization: Bearer <token>, el Resource Server
+#      valida la firma localmente (sin llamada HTTP adicional) — estándar industria
+#
+# Cuándo se activa:
+#   -Dspring.profiles.active=dev,jwt
+#
+# Servicios que usan este perfil:
+#   - api-gateway (SecurityWebFilterChain @Profile("jwt|keycloak"))
+#   - order-orchestrator-service (SecurityFilterChain @Profile("jwt|keycloak"))
+#   - order-service (SecurityFilterChain @Profile("jwt|keycloak"))
+# ─────────────────────────────────────────────────────────────────────────────
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # URL del endpoint JWKS del auth-service.
+          # Los Resource Servers descargan la clave pública RSA aquí al iniciar.
+          # La validación de cada JWT se hace localmente (sin llamada por request).
+          jwk-set-uri: http://localhost:50003/oauth2/jwks
+
+          # Opcional: validar también el issuer del token.
+          # Debe coincidir con auth.jwt.issuer configurado en auth-service.
+          # Si se activa, tokens de otros emisores serán rechazados con 401.
+          # issuer-uri: http://localhost:50003
